@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社群交付進度</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#182637;background:#f1f4f8}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#14263d;color:white;padding:2.6rem max(1.25rem,calc((100% - 1100px)/2))}
+h1{margin:.35rem 0;font-size:clamp(2rem,5vw,3rem);letter-spacing:.04em}
+header p{margin:0;color:#bed0e2}
+main{max-width:1140px;margin:auto;padding:1.3rem 1.25rem 3rem}
+.summary,.brands{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+.card,section{background:white;border:1px solid #dce4ed;border-radius:16px}
+.card{padding:1rem 1.2rem}
+.card strong{display:block;font-size:2rem}
+.card span,.muted{color:#52667d}
+.brand-name{font-weight:750;margin-bottom:.45rem}
+progress{width:100%;accent-color:#18674f;height:.7rem}
+section{margin-top:1.5rem;overflow:hidden}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;padding:1rem}
+h2{font-size:1.15rem;margin:0 auto 0 0}
+select,input{font:inherit;padding:.45rem .6rem;border:1px solid #a9b9cb;border-radius:8px;background:white;color:inherit;max-width:100%}
+select:focus,input:focus{outline:2px solid #2462a3;outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:.8rem 1rem;border-top:1px solid #e5ebf2}
+th{background:#f8fafc;color:#52667d;font-size:.9rem}
+td:first-child{font-weight:650;min-width:13rem}
+td:last-child{white-space:nowrap}
+th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6){min-width:7rem;white-space:nowrap}
+.badge{display:inline-block;width:max-content;white-space:nowrap;word-break:keep-all;padding:.25rem .65rem;border-radius:99px;font-size:.875rem;font-weight:650}
+.done,.published{color:#0c5b43;background:#dbf5e9}
+.ready{color:#144779;background:#e1eeff}
+.planned{color:#4a5665;background:#ecf0f5}
+.publication-cell{display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.ig-preview{font:inherit;font-size:.875rem;color:#144779;background:#edf4ff;border:1px solid #c5d7ee;border-radius:8px;padding:.25rem .5rem;cursor:pointer}
+dialog{width:min(92vw,440px);max-height:90vh;border:1px solid #dce4ed;border-radius:16px;padding:1rem;color:inherit}
+dialog::backdrop{background:#14263d99}
+.preview-header{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.preview-frame iframe{display:block;width:100%;height:min(55vh,390px);border:0}
+footer{padding:1rem;color:#52667d;font-size:.875rem}
+.overview{display:grid;grid-template-columns:1fr 2fr;gap:1rem}
+.overview .brands{grid-template-columns:1fr;margin:0;gap:.55rem}
+.overview .brands .card{display:grid;grid-template-columns:1fr auto;gap:.35rem .75rem;padding:.75rem 1rem}
+.overview .brands strong{font-size:1rem}
+.overview .brands progress{grid-column:1/-1;margin:0}
+.ring-panel{display:flex;align-items:center;justify-content:center;gap:1rem}
+.ring-panel>div>strong{font-size:1.2rem}
+.ring{width:clamp(80px,12vw,140px);aspect-ratio:1;border-radius:50%;background:conic-gradient(#197c6a var(--share,0%),#e5eef6 0);display:grid;place-items:center;position:relative;flex:none}
+.ring:before{content:"";position:absolute;inset:10%;background:white;border-radius:50%}
+.ring strong{position:relative}
+footer{display:flex;justify-content:space-between;gap:1rem}
+@media(max-width:640px){.overview{grid-template-columns:1fr}.ring-panel{justify-content:flex-start}}
+@media(max-width:640px){.summary,.brands{gap:.5rem}.card{padding:.7rem}.card strong{font-size:1.6rem}.brands{grid-template-columns:1fr}.toolbar>*{flex-grow:1}td,th{padding:.7rem}}
+</style>
+<script src="posts.js" defer></script>
+<script src="dashboard.js?v=8" defer></script>
+</head>
+<body>
+<header><p>入屋 · Pagi · Kolink Chat</p><h1>社群交付進度</h1><p id="period"></p></header>
+<main>
+<div class="summary" id="summary"></div>
+<div class="overview"><div class="card ring-panel"><div id="ring" class="ring"><strong id="percent"></strong></div><div><strong>刊登率</strong><span id="ring-detail"></span></div></div><div class="brands" id="brands"></div></div>
+<section>
+<div class="toolbar">
+<h2>貼文明細</h2>
+<select id="month" aria-label="月份"></select>
+<select id="brand" aria-label="品牌"><option value="">所有品牌</option></select>
+<select id="status" aria-label="設計狀態"><option value="">所有設計狀態</option></select>
+<select id="publication" aria-label="交付狀態"><option value="">所有交付狀態</option></select>
+<input id="search" type="search" aria-label="搜尋主題" placeholder="搜尋貼文">
+</div>
+<div class="scroll"><table><thead><tr><th scope="col">主題</th><th scope="col">品牌</th><th scope="col">格式</th><th scope="col">預定日期</th><th scope="col">設計</th><th scope="col">刊登</th><th scope="col">刊登日期</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer><span id="count" aria-live="polite"></span><span id="sync">每 5 秒同步</span></footer>
+</section>
+</main>
+<dialog id="ig-dialog" aria-labelledby="ig-title">
+<div class="preview-header"><h2 id="ig-title"></h2><form method="dialog"><button class="ig-preview">關閉</button></form></div>
+<div id="ig-frame" class="preview-frame"></div>
+<p id="ig-help"></p>
+<a id="ig-link" target="_blank" rel="noopener noreferrer"></a>
+</dialog>
+</body>
+</html>
